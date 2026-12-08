@@ -26,6 +26,10 @@ python run_tests.py
 
 Het optionele globale CLI-argument --data kiest een afzonderlijke opslagmap **binnen het project**, bijvoorbeeld .\bvc-ai.ps1 --data runtime/experiment demo gis-001. Een bestaande GIS-001 wordt niet overschreven. Gebruik een andere opslagmap voor een nieuwe demonstratie.
 
+## Landschapstoets (A04)
+
+`.\bvc-ai.ps1 --data runtime/milestone-2b landschapstoets DESIGN-TEST-001` toetst de scenario's op groen, water en landschappelijke kwaliteit en levert vragen en aandachtspunten (JSON en Markdown). Alleen-lezen en geen besluit; zie [docs/A04_LANDSCHAPSTOETS.md](docs/A04_LANDSCHAPSTOETS.md).
+
 ## Menselijke goedkeuring
 
 De workflow stopt altijd vóór een definitief besluit. Alleen de afzonderlijke HumanApprovalService in de vertrouwde CLI kan vanuit AWAITING_HUMAN_APPROVAL een besluit vastleggen:
