@@ -8,9 +8,9 @@
 |---|---|
 | Status | Wacht op uw besluit |
 | Gegevensstatus | TESTDATA (synthetisch, geen echte locatie) |
-| Gemaakt op | 08-12-2026 13:11 UTC |
-| Rapportversie | A01-EINDRAPPORT-1 |
-| Vingerafdruk | 9bc11e180506f858 |
+| Gemaakt op | 08-12-2026 13:40 UTC |
+| Rapportversie | A01-EINDRAPPORT-2 |
+| Vingerafdruk | a043850df40c76e6 |
 
 ## 1. Samenvatting
 
@@ -68,28 +68,79 @@ Eerste toets op geluid, water, natuur, bodem en andere omgevingsthema's (A08).
 
 ## 5. Ontwikkelscenario's
 
-Maximaal twee indicatieve scenario's met expliciete aannames (A03).
+Maximaal twee indicatieve scenario's (A03). Oppervlakten zijn berekend uit de geometrie; dichtheid, bouwhoogte, woninggrootte en parkeernorm zijn aannames. Geen bouwrecht of vergunbaarheid.
+
+**Kerncijfers (AFLEIDING uit aannames)**
+
+| Kerncijfer | Compact | Lineair |
+|---|---|---|
+| Plangebied (m²) | 90.000 | 90.000 |
+| Bouwvelden (m²) | 23.800 | 14.000 |
+| Overig gebied (m²) | 66.200 | 76.000 |
+| Woningen | 95 | 35 |
+| Bruto dichtheid (won/ha) | 10,6 | 3,9 |
+| BVO (m²) | 32.130 | 9.800 |
+| FSI | 0,36 | 0,11 |
+| GSI | 0,45 | 0,35 |
+| Parkeerplaatsen (pp) | 143 | 70 |
 
 ### Scenario Compact (uitgewerkt)
 
+*Rekenbasis: Uitgewerkt ontwerp na verwerking van A04/A05/A08 (A03_INTEGRATION/v1)*
+
 - **AANNAME** — Strategie: Compact centraal woonveld met brede oostelijke groenruimte `A03_HYPOTHESIS/v1/variant/1`
-- **AANNAME** — Eerste hypothese: Compact centraal veld, dichtheid als aanname `A03_HYPOTHESIS/v1/compact`
-- **AANNAME** — Dichtheid 40 woningen per hectare `A03_HYPOTHESIS/v1/compact`
-- **AFLEIDING** — Oppervlakte bouwveld 41.800 m² (4,18 ha) `A03_HYPOTHESIS/v1/compact`
-- **AFLEIDING** — Indicatieve capaciteit circa 167 woningen (oppervlakte × aangenomen dichtheid) `A03_HYPOTHESIS/v1/compact`
 - **AANNAME** — Uitgewerkt na integratie: Compacte variant: zuidwaarts verschoven, oostelijke groenstrook en zuidelijke toegang vrijgehouden `A03_INTEGRATION/v1/integrated`
-- **AANNAME** — Dichtheid 40 woningen per hectare `A03_INTEGRATION/v1/integrated`
-- **AFLEIDING** — Oppervlakte bouwveld 23.800 m² (2,38 ha) `A03_INTEGRATION/v1/integrated`
-- **AFLEIDING** — Indicatieve capaciteit circa 95 woningen (oppervlakte × aangenomen dichtheid) `A03_INTEGRATION/v1/integrated`
 - **AANNAME** — Uitgewerkt na integratie: Centrale ontmoetingsruimte naast landschappelijke verbinding `A03_INTEGRATION/v1/central`
+- **AANNAME** — Netto woningdichtheid bouwveld: 40 woningen/ha (aanname per bouwveld) `A03_HYPOTHESIS/v1/variant/1`
+- **AANNAME** — Bebouwingspercentage bouwveld (footprint): 45 % (aanname scenario) `A03_HYPOTHESIS/v1/variant/1`
+- **AANNAME** — Gemiddeld aantal bouwlagen: 3 lagen (aanname scenario) `A03_HYPOTHESIS/v1/variant/1`
+- **AANNAME** — Gebruiksoppervlakte (GBO) per woning: 90 m² (aanname scenario) `A03_HYPOTHESIS/v1/variant/1`
+- **AANNAME** — Parkeernorm: 1,5 pp/woning (aanname scenario) `A03_HYPOTHESIS/v1/variant/1`
+- **AANNAME** — Ruimtebeslag per parkeerplaats incl. rijbaan: 25 m² (aanname scenario) `A03_HYPOTHESIS/v1/variant/1`
+- **AFLEIDING** — Plangebied (bruto): 90.000 m² (Oppervlakte plangebiedgrens) `A03_HYPOTHESIS/v1/variant/1`
+- **AFLEIDING** — Bouwvelden (netto uitgeefbaar): 23.800 m² (Oppervlakte bouwvelden binnen plangebied) `A03_HYPOTHESIS/v1/variant/1`
+- **AFLEIDING** — Aandeel bouwvelden in plangebied: 26,4 % (bouwvelden ÷ plangebied) `A03_HYPOTHESIS/v1/variant/1`
+- **AFLEIDING** — Overig gebied (openbare ruimte, groen, water, wegen): 66.200 m² (plangebied − bouwvelden) `A03_HYPOTHESIS/v1/variant/1`
+- **AFLEIDING** — Woningen (indicatief): 95 woningen (per bouwveld: oppervlakte (ha) × dichtheid, naar beneden afgerond) `A03_HYPOTHESIS/v1/variant/1`
+- **AFLEIDING** — Bruto woningdichtheid: 10,6 woningen/ha (woningen ÷ plangebied (ha)) `A03_HYPOTHESIS/v1/variant/1`
+- **AFLEIDING** — Bebouwd oppervlak (footprint): 10.710 m² (bouwvelden × bebouwingspercentage) `A03_HYPOTHESIS/v1/variant/1`
+- **AFLEIDING** — GSI (bebouwd ÷ bouwveld): 0,45 (footprint ÷ bouwvelden) `A03_HYPOTHESIS/v1/variant/1`
+- **AFLEIDING** — Bruto vloeroppervlak (BVO): 32.130 m² (footprint × bouwlagen) `A03_HYPOTHESIS/v1/variant/1`
+- **AFLEIDING** — FSI (BVO ÷ plangebied): 0,36 (BVO ÷ plangebied) `A03_HYPOTHESIS/v1/variant/1`
+- **AFLEIDING** — Benodigd woonprogramma (GBO): 8.550 m² (woningen × GBO per woning) `A03_HYPOTHESIS/v1/variant/1`
+- **AFLEIDING** — Parkeerplaatsen (indicatief): 143 pp (woningen × parkeernorm, naar boven afgerond) `A03_HYPOTHESIS/v1/variant/1`
+- **AFLEIDING** — Ruimtebeslag parkeren: 3.575 m² (parkeerplaatsen × m² per plaats) `A03_HYPOTHESIS/v1/variant/1`
 
 ### Scenario Lineair
 
+*Rekenbasis: Eerste hypothese (A03_HYPOTHESIS/v1)*
+
 - **AANNAME** — Strategie: Langgerekte oostelijke bebouwing met centrale open ruimte `A03_HYPOTHESIS/v1/variant/2`
 - **AANNAME** — Eerste hypothese: Langgerekt oostelijk veld, lagere dichtheid `A03_HYPOTHESIS/v1/linear`
-- **AANNAME** — Dichtheid 25 woningen per hectare `A03_HYPOTHESIS/v1/linear`
-- **AFLEIDING** — Oppervlakte bouwveld 14.000 m² (1,40 ha) `A03_HYPOTHESIS/v1/linear`
-- **AFLEIDING** — Indicatieve capaciteit circa 35 woningen (oppervlakte × aangenomen dichtheid) `A03_HYPOTHESIS/v1/linear`
+- **AANNAME** — Netto woningdichtheid bouwveld: 25 woningen/ha (aanname per bouwveld) `A03_HYPOTHESIS/v1/variant/2`
+- **AANNAME** — Bebouwingspercentage bouwveld (footprint): 35 % (aanname scenario) `A03_HYPOTHESIS/v1/variant/2`
+- **AANNAME** — Gemiddeld aantal bouwlagen: 2 lagen (aanname scenario) `A03_HYPOTHESIS/v1/variant/2`
+- **AANNAME** — Gebruiksoppervlakte (GBO) per woning: 120 m² (aanname scenario) `A03_HYPOTHESIS/v1/variant/2`
+- **AANNAME** — Parkeernorm: 2,0 pp/woning (aanname scenario) `A03_HYPOTHESIS/v1/variant/2`
+- **AANNAME** — Ruimtebeslag per parkeerplaats incl. rijbaan: 25 m² (aanname scenario) `A03_HYPOTHESIS/v1/variant/2`
+- **AFLEIDING** — Plangebied (bruto): 90.000 m² (Oppervlakte plangebiedgrens) `A03_HYPOTHESIS/v1/variant/2`
+- **AFLEIDING** — Bouwvelden (netto uitgeefbaar): 14.000 m² (Oppervlakte bouwvelden binnen plangebied) `A03_HYPOTHESIS/v1/variant/2`
+- **AFLEIDING** — Aandeel bouwvelden in plangebied: 15,6 % (bouwvelden ÷ plangebied) `A03_HYPOTHESIS/v1/variant/2`
+- **AFLEIDING** — Overig gebied (openbare ruimte, groen, water, wegen): 76.000 m² (plangebied − bouwvelden) `A03_HYPOTHESIS/v1/variant/2`
+- **AFLEIDING** — Woningen (indicatief): 35 woningen (per bouwveld: oppervlakte (ha) × dichtheid, naar beneden afgerond) `A03_HYPOTHESIS/v1/variant/2`
+- **AFLEIDING** — Bruto woningdichtheid: 3,9 woningen/ha (woningen ÷ plangebied (ha)) `A03_HYPOTHESIS/v1/variant/2`
+- **AFLEIDING** — Bebouwd oppervlak (footprint): 4.900 m² (bouwvelden × bebouwingspercentage) `A03_HYPOTHESIS/v1/variant/2`
+- **AFLEIDING** — GSI (bebouwd ÷ bouwveld): 0,35 (footprint ÷ bouwvelden) `A03_HYPOTHESIS/v1/variant/2`
+- **AFLEIDING** — Bruto vloeroppervlak (BVO): 9.800 m² (footprint × bouwlagen) `A03_HYPOTHESIS/v1/variant/2`
+- **AFLEIDING** — FSI (BVO ÷ plangebied): 0,11 (BVO ÷ plangebied) `A03_HYPOTHESIS/v1/variant/2`
+- **AFLEIDING** — Benodigd woonprogramma (GBO): 4.200 m² (woningen × GBO per woning) `A03_HYPOTHESIS/v1/variant/2`
+- **AFLEIDING** — Parkeerplaatsen (indicatief): 70 pp (woningen × parkeernorm, naar boven afgerond) `A03_HYPOTHESIS/v1/variant/2`
+- **AFLEIDING** — Ruimtebeslag parkeren: 1.750 m² (parkeerplaatsen × m² per plaats) `A03_HYPOTHESIS/v1/variant/2`
+
+### Onderzoeksvragen bij de scenario's
+
+- **ONDERZOEKSVRAAG** — Toets dichtheid, bouwhoogte en parkeernorm aan het gemeentelijk beleid en het omgevingsplan.
+- **ONDERZOEKSVRAAG** — Bevestig de plangebiedgrens en de niet-bebouwbare zones met actuele bronnen.
 
 
 ## 6. Landschap en mobiliteit

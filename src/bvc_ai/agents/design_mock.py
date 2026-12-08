@@ -36,8 +36,10 @@ def design_proposal(step, context, inputs):
     elif step == "A03_HYPOTHESIS":
         result["objects"] = [object_proposal("compact", "DEVELOPMENT_FIELD", "design/compact", "Compact centraal veld, dichtheid als aanname", 40),
                              object_proposal("linear", "DEVELOPMENT_FIELD", "design/linear", "Langgerekt oostelijk veld, lagere dichtheid", 25)]
-        result["variants"] = [dict(name="Compact", strategy="Compact centraal woonveld met brede oostelijke groenruimte", object_ids=["compact"]),
-                              dict(name="Lineair", strategy="Langgerekte oostelijke bebouwing met centrale open ruimte", object_ids=["linear"])]
+        result["variants"] = [dict(name="Compact", strategy="Compact centraal woonveld met brede oostelijke groenruimte", object_ids=["compact"],
+                                   assumptions=dict(bebouwingspercentage=45, bouwlagen=3, gbo_per_woning_m2=90, parkeernorm_per_woning=1.5, m2_per_parkeerplaats=25)),
+                              dict(name="Lineair", strategy="Langgerekte oostelijke bebouwing met centrale open ruimte", object_ids=["linear"],
+                                   assumptions=dict(bebouwingspercentage=35, bouwlagen=2, gbo_per_woning_m2=120, parkeernorm_per_woning=2.0, m2_per_parkeerplaats=25))]
     elif step == "A04":
         result["objects"] = [object_proposal("green", "LANDSCAPE_STRUCTURE", "design/green", "Groen-blauwe drager verbindt de zuidrand met het oosten")]
         result["findings"] = [finding("Groenverbinding ontbreekt in compacte hypothese", "Reserveer ooststrook x=240..280 voor landschappelijke verbinding", "MINOR")]

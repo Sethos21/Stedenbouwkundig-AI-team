@@ -23,7 +23,7 @@ Opties: `--uit <map binnen het project>` en `--formaat md,html,docx`. Een voorbe
 2. Locatie en bronnen (A02)
 3. Planologische kaders (A06)
 4. Milieu- en omgevingsthema's (A08)
-5. Ontwikkelscenario's (A03)
+5. Ontwikkelscenario's (A03): kerncijfertabel, aannames en berekeningen per scenario, onderzoeksvragen. Zie [A03_STEDENBOUWKUNDIGE.md](A03_STEDENBOUWKUNDIGE.md)
 6. Landschap en mobiliteit (A04, A05)
 7. Toetsing door vakspecialisten en gemeentelijke reviewer (A04/A05/A08-review, A07)
 8. Risico's, onzekerheden en onderzoeksvragen

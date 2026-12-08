@@ -30,6 +30,10 @@ Het optionele globale CLI-argument --data kiest een afzonderlijke opslagmap **bi
 
 `.\bvc-ai.ps1 --data runtime/milestone-2b eindrapport DESIGN-TEST-001` maakt een eindrapport als Markdown, HTML (printbaar naar PDF) en Word. Alleen-lezen en geen besluit; zie [docs/EINDRAPPORT.md](docs/EINDRAPPORT.md).
 
+## Ontwikkelscenario's (A03 Stedenbouwkundige)
+
+`.\bvc-ai.ps1 scenarios examples/a03-scenario-invoer-TESTDATA.json` berekent maximaal twee indicatieve scenario's (oppervlakten, woningen, BVO, FSI/GSI, parkeren) uit een plangebied en expliciete aannames. In de Ontwerplus-workflow vult A03 hoofdstuk 5 van het eindrapport. Zie [docs/A03_STEDENBOUWKUNDIGE.md](docs/A03_STEDENBOUWKUNDIGE.md).
+
 ## Menselijke goedkeuring
 
 De workflow stopt altijd vóór een definitief besluit. Alleen de afzonderlijke HumanApprovalService in de vertrouwde CLI kan vanuit AWAITING_HUMAN_APPROVAL een besluit vastleggen:
@@ -58,7 +62,7 @@ Dit is een lokale, vertrouwde bediening zonder productie-authenticatie: een gety
 - runtime: lokale database en audit.jsonl; niet in Git.
 - .tools: lokale interpreter, cache en tijdelijke testopslag; niet in Git.
 
-De namespace onder src/bvc_ai voorkomt botsingen met generieke modulebenamingen. A01 coördineert, A02 inventariseert en A07 reviewt. A03 Stedenbouwkundige, A04 Landschapsarchitect, A05 Mobiliteitsontwerper en A06 Planoloog & Beleid zijn alleen voorbereid.
+De namespace onder src/bvc_ai voorkomt botsingen met generieke modulebenamingen. A01 coördineert, A02 inventariseert en A07 reviewt. A03 Stedenbouwkundige berekent maximaal twee ontwikkelscenario's (zie docs/A03_STEDENBOUWKUNDIGE.md). A04 Landschapsarchitect, A05 Mobiliteitsontwerper en A06 Planoloog & Beleid zijn alleen voorbereid.
 
 ## Revisies en bronherkomst
 

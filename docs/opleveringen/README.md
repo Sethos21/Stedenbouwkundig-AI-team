@@ -18,10 +18,11 @@ Dit vraagt geen centrale indexwrite op master. Iedere werkbranch houdt alleen zi
 
 ## Branchgebonden index
 
-Nieuwste rapport op **deze branch**: [A01 Rapportmaker](2026-12-08T131207Z-a01-rapportmaker.md). Publicatiebevestiging staat in het PR-ontvangstbewijs.
+Nieuwste rapport op **deze branch**: [A03 Stedenbouwkundige](2026-12-08T140000Z-a03-stedenbouwkundige.md). Publicatiebevestiging staat in het PR-ontvangstbewijs.
 
 | Datum checkpoint (UTC) | Opdracht / rapport | Opdrachtstatus | Branch | PR / publicatiebewijs |
 |---|---|---|---|---|
+| 2026-12-08 | [A03 Stedenbouwkundige (scenario's)](2026-12-08T140000Z-a03-stedenbouwkundige.md) | VOLTOOID | claude/project-thread-jruccn | Draft-PR en CODEX_OPLEVERING_V1 via vaste ingang |
 | 2026-12-08 | [A01 Rapportmaker (eindrapport)](2026-12-08T131207Z-a01-rapportmaker.md) | VOLTOOID | claude/project-thread-xv7jak | Draft-PR en CODEX_OPLEVERING_V1 via vaste ingang |
 | 2026-11-26 | [PR #14: fail-closed overdracht](2026-11-26T151514Z-pr-14-handoff.md) | VOLTOOID | infra/codex-actions-independent | [Draft #14](https://github.com/Sethos21/Stedenbouwkundig-AI-team/pull/14) |
 | 2026-11-26 | [PR #14: drie reviewcorrecties](2026-11-26T120000Z-pr-14-herstel.md) | VOLTOOID | infra/codex-actions-independent | [Draft #14](https://github.com/Sethos21/Stedenbouwkundig-AI-team/pull/14) |

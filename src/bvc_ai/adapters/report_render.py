@@ -91,11 +91,20 @@ def render_markdown(report):
         if chapter["missing_steps"]:
             out += [f"*Onvolledig: nog geen uitkomst van {', '.join(chapter['missing_steps'])}.*", ""]
         if chapter.get("scenarios"):
+            table = chapter.get("comparison") or []
+            if table:
+                out += ["**Kerncijfers (AFLEIDING uit aannames)**", "", "| " + " | ".join(table[0]) + " |",
+                        "|" + "---|" * len(table[0])] + ["| " + " | ".join(row) + " |" for row in table[1:]] + [""]
             for scenario in chapter["scenarios"]:
                 tag = " (uitgewerkt)" if scenario["integrated"] else ""
                 out += [f"### Scenario {scenario['name']}{tag}", ""]
+                if scenario.get("basis"):
+                    out += [f"*Rekenbasis: {scenario['basis']}*", ""]
                 out += [f"- **{i['kind']}** — {i['text']} `{i['ref']}`" for i in scenario["items"]]
                 out.append("")
+            if chapter.get("questions"):
+                out += ["### Onderzoeksvragen bij de scenario's", ""]
+                out += [f"- **{i['kind']}** — {i['text']}" for i in chapter["questions"]] + [""]
             continue
         if not chapter["items"]:
             out += ["Geen punten vastgelegd.", ""]
@@ -186,9 +195,17 @@ def render_html(report):
         if chapter["missing_steps"]:
             parts.append(f"<p><em>Onvolledig: nog geen uitkomst van {e(', '.join(chapter['missing_steps']))}.</em></p>")
         if chapter.get("scenarios"):
+            table = chapter.get("comparison") or []
+            if table:
+                head = "".join(f"<th>{e(c)}</th>" for c in table[0])
+                body = "".join("<tr>" + "".join(f"<td>{e(c)}</td>" for c in row) + "</tr>" for row in table[1:])
+                parts.append(f'<p><strong>Kerncijfers (AFLEIDING uit aannames)</strong></p><table class="kerncijfers"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>')
             for scenario in chapter["scenarios"]:
                 tag = " (uitgewerkt)" if scenario["integrated"] else ""
-                parts.append(f"<h3>Scenario {e(scenario['name'])}{tag}</h3>{_html_items(scenario['items'])}")
+                basis = f"<p><em>Rekenbasis: {e(scenario['basis'])}</em></p>" if scenario.get("basis") else ""
+                parts.append(f"<h3>Scenario {e(scenario['name'])}{tag}</h3>{basis}{_html_items(scenario['items'])}")
+            if chapter.get("questions"):
+                parts.append(f"<h3>Onderzoeksvragen bij de scenario's</h3>{_html_items(chapter['questions'])}")
         else:
             parts.append(_html_items(chapter["items"]))
     n = len(report["chapters"]) + 2
@@ -272,10 +289,21 @@ def _document_xml(report):
         if chapter["missing_steps"]:
             body.append(_p([_run("Onvolledig: nog geen uitkomst van " + ", ".join(chapter["missing_steps"]) + ".", italic=True)]))
         if chapter.get("scenarios"):
+            table = chapter.get("comparison") or []
+            if table:
+                body.append(_p([_run("Kerncijfers (AFLEIDING uit aannames)", bold=True)]))
+                first = 3638
+                rest = (9638 - first) // (len(table[0]) - 1)
+                body.append(_table(table, widths=[first] + [rest] * (len(table[0]) - 1)))
             for scenario in chapter["scenarios"]:
                 tag = " (uitgewerkt)" if scenario["integrated"] else ""
                 body.append(_p([_run(f"Scenario {scenario['name']}{tag}")], "Heading2"))
+                if scenario.get("basis"):
+                    body.append(_p([_run(f"Rekenbasis: {scenario['basis']}", italic=True)]))
                 body.append(_item_table(scenario["items"]))
+            if chapter.get("questions"):
+                body.append(_p([_run("Onderzoeksvragen bij de scenario's")], "Heading2"))
+                body.append(_item_table(chapter["questions"]))
         else:
             body.append(_item_table(chapter["items"]))
     n = len(report["chapters"]) + 2

@@ -201,6 +201,7 @@ def decision_variants(task):
             raise ValueError("Hypothesevariant verwijst naar ontbrekende modelobjecten")
         derived = integration is not None and integration["output"].get("hypothesis_variant_id") == variant_id
         variants.append(dict(name=variant["name"], strategy=variant["strategy"], variant_id=variant_id,
+                             assumptions=dict(variant.get("assumptions") or {}),
                              hypothesis_revision_id=revision, object_ids=object_ids,
                              integration_revision_id=integration_revision if derived else None,
                              integrated_object_ids=[o["object_id"] for o in task["objects"]

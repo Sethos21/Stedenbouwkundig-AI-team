@@ -9,6 +9,7 @@ from bvc_ai.application.spatial_context import SpatialContextService
 from bvc_ai.application.workflow import Workflow
 from bvc_ai.application.design_workflow import DesignWorkflow
 from bvc_ai.application.final_report import FinalReportService
+from bvc_ai.application.urban_scenarios import scenarios_from_input
 from bvc_ai.adapters.report_render import RENDERERS
 from bvc_ai.application.approval import HumanApprovalService, _HUMAN_CAPABILITY
 from bvc_ai.agents.factory import create_provider
@@ -66,6 +67,8 @@ def main(argv=None):
     final.add_argument("task_id")
     final.add_argument("--uit", default="runtime/rapporten", help="Uitvoermap binnen dit project")
     final.add_argument("--formaat", default="md,html,docx", help="Kommagescheiden: md, html, docx")
+    scen = commands.add_parser("scenarios", help="A03: bereken max. twee scenario's uit een invoerbestand (alleen-lezen)")
+    scen.add_argument("invoer", help="JSON-bestand binnen de projectmap")
     risk = commands.add_parser("accept-risk")
     risk.add_argument("task_id")
     risk.add_argument("finding_id")
@@ -93,6 +96,17 @@ def main(argv=None):
         if args.provider == "openai" and not os.environ.get("OPENAI_API_KEY", "").strip():
             print(json.dumps({"status": "SKIPPED", "reason": "OPENAI_API_KEY ontbreekt; live call niet uitgevoerd."}))
             return 0
+    if args.command == "scenarios":
+        source = (PROJECT / args.invoer).resolve()
+        if not source.is_relative_to(PROJECT):
+            parser.error("Invoerbestand moet binnen de projectmap liggen")
+        try:
+            result = scenarios_from_input(json.loads(source.read_text(encoding="utf-8-sig")))
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            print(json.dumps({"error": str(exc)}, ensure_ascii=False))
+            return 2
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
     design_demo = args.command == "demo" and args.name == "design-test-001"
     if design_demo:
         if args.provider != "mock":
