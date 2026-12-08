@@ -8,6 +8,7 @@ from bvc_ai.application.source_basis import SourceBasisService
 from bvc_ai.application.spatial_context import SpatialContextService
 from bvc_ai.application.workflow import Workflow
 from bvc_ai.application.design_workflow import DesignWorkflow
+from bvc_ai.application.mobility_assessment import MobilityAssessmentService, to_markdown
 from bvc_ai.application.approval import HumanApprovalService, _HUMAN_CAPABILITY
 from bvc_ai.agents.factory import create_provider
 from bvc_ai.agents.openai_provider import DEFAULT_MODEL
@@ -34,6 +35,11 @@ def main(argv=None):
     spatial.add_argument('--revision', help='Verwachte A02-revisie')
     report = commands.add_parser("design-report")
     report.add_argument("task_id")
+    mobility = commands.add_parser("mobiliteit", help="A05: toets scenario's op parkeren, ontsluiting en bereikbaarheid (alleen-lezen)")
+    mobility.add_argument("task_id")
+    mobility.add_argument("--invoer", default="examples/a05-mobility-test-001.json", help="Mobiliteitsinvoer binnen de projectmap")
+    mobility.add_argument("--hash", help="Vastgelegde invoerhash; weigert afwijkende invoer")
+    mobility.add_argument("--formaat", choices=["json", "md"], default="json")
     risk = commands.add_parser("accept-risk")
     risk.add_argument("task_id")
     risk.add_argument("finding_id")
@@ -93,6 +99,15 @@ def main(argv=None):
                 result = Workflow(store, provider, PROJECT).run(args.task_id)
         elif args.command == "design-report":
             result = DesignWorkflow(store, None, PROJECT).report(args.task_id)
+        elif args.command == "mobiliteit":
+            source = (PROJECT / args.invoer).resolve()
+            if not source.is_relative_to(PROJECT):
+                raise ValueError("--invoer moet binnen de projectmap liggen")
+            result = MobilityAssessmentService(store).build(
+                args.task_id, json.loads(source.read_text(encoding="utf-8-sig")), expected_input_hash=args.hash)
+            if args.formaat == "md":
+                print(to_markdown(result))
+                return 0
         elif args.command == "accept-risk":
             service = HumanApprovalService(store, capability=_HUMAN_CAPABILITY)
             service.decide(args.task_id, args.actor, "ACCEPTED_RISK", args.reason, finding_id=args.finding_id, idempotency_key=args.idempotency_key)

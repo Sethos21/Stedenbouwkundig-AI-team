@@ -69,7 +69,8 @@
     "name": "Mobiliteitsontwerper",
     "active": false,
     "responsibilities": [
-      "Toekomstig: mobiliteitsontwerp"
+      "Toekomstig: mobiliteitsontwerp",
+      "Mobiliteitstoets van scenario's: parkeren, ontsluiting en bereikbaarheid (alleen-lezen; vragen en aandachtspunten, geen besluit)"
     ],
     "forbidden": [
       "APPROVED zetten",
