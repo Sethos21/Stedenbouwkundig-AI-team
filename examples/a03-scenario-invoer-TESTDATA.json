@@ -1,0 +1,141 @@
+{
+  "project_id": "A03-VOORBEELD",
+  "source_status": "TESTDATA",
+  "crs": "SYNTHETIC_LOCAL_METRES",
+  "plangebied": [
+    [
+      0,
+      0
+    ],
+    [
+      200,
+      0
+    ],
+    [
+      200,
+      150
+    ],
+    [
+      0,
+      150
+    ]
+  ],
+  "niet_bebouwbaar": [
+    {
+      "id": "sloot",
+      "label": "Synthetische sloot met onderhoudsstrook",
+      "coordinates": [
+        [
+          0,
+          0
+        ],
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          150
+        ],
+        [
+          0,
+          150
+        ]
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Grondgebonden",
+      "strategy": "Rijwoningen en twee-onder-een-kappers rond een groene binnenhof",
+      "bouwvelden": [
+        {
+          "id": "noord",
+          "coordinates": [
+            [
+              20,
+              90
+            ],
+            [
+              190,
+              90
+            ],
+            [
+              190,
+              140
+            ],
+            [
+              20,
+              140
+            ]
+          ],
+          "density_per_ha": 35
+        },
+        {
+          "id": "zuid",
+          "coordinates": [
+            [
+              20,
+              10
+            ],
+            [
+              190,
+              10
+            ],
+            [
+              190,
+              60
+            ],
+            [
+              20,
+              60
+            ]
+          ],
+          "density_per_ha": 35
+        }
+      ],
+      "assumptions": {
+        "bebouwingspercentage": 40,
+        "bouwlagen": 2,
+        "gbo_per_woning_m2": 110,
+        "parkeernorm_per_woning": 1.8,
+        "m2_per_parkeerplaats": 25
+      }
+    },
+    {
+      "name": "Gestapeld",
+      "strategy": "Twee appartementengebouwen met groot gezamenlijk park",
+      "bouwvelden": [
+        {
+          "id": "blok",
+          "coordinates": [
+            [
+              60,
+              40
+            ],
+            [
+              160,
+              40
+            ],
+            [
+              160,
+              110
+            ],
+            [
+              60,
+              110
+            ]
+          ],
+          "density_per_ha": 120
+        }
+      ],
+      "assumptions": {
+        "bebouwingspercentage": 50,
+        "bouwlagen": 5,
+        "gbo_per_woning_m2": 75,
+        "parkeernorm_per_woning": 1.2,
+        "m2_per_parkeerplaats": 25
+      }
+    }
+  ]
+}

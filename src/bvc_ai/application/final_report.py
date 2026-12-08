@@ -12,8 +12,9 @@ from copy import deepcopy
 
 from bvc_ai.domain.design import ENV_THEMES, ROLES, current_output, decision_variants, open_findings
 from bvc_ai.domain.models import now
+from bvc_ai.application.urban_scenarios import scenario_overview
 
-REPORT_VERSION = "A01-EINDRAPPORT-1"
+REPORT_VERSION = "A01-EINDRAPPORT-2"
 
 ROLE_NAMES = {
     "A01": "Regisseur", "A02": "GIS & Brondata", "A03": "Stedenbouwkundige",
@@ -52,11 +53,6 @@ FINDING_STATUS_SUFFIX = {"RESOLVED": " (opgelost)", "ACCEPTED_RISK": " (risico b
                          "UNRESOLVED": " (nog niet opgelost)", "BLOCKED": " (blokkeert)"}
 SEVERITY_ORDER = ("CRITICAL", "MAJOR", "MINOR", "INFO")
 SEVERITY_TEXT = {"CRITICAL": "kritiek", "MAJOR": "groot", "MINOR": "klein", "INFO": "info"}
-
-
-def _nl(number, decimals):
-    """Nederlandse getalnotatie: 41.800 en 4,18."""
-    return f"{number:,.{decimals}f}".replace(",", "_").replace(".", ",").replace("_", ".")
 
 
 def _output(task, step):
@@ -189,37 +185,42 @@ class FinalReportService:
                         ["A08_GATE"], items, task, extra=dict(not_assessed=not_assessed))
 
     def _scenarios(self, task):
-        hypothesis = _output(task, "A03_HYPOTHESIS")
-        scenarios = []
-        if hypothesis:
-            try:
-                variants = decision_variants(task)
-            except ValueError:
-                variants = []
+        overview = scenario_overview(task) if _output(task, "A03_HYPOTHESIS") else None
+        scenarios, questions, table = [], [], []
+        if overview:
             objects = {o["object_id"]: o for o in task["objects"]}
-            for variant in variants:
-                items = [_item("AANNAME", f"Strategie: {variant['strategy']}", variant["variant_id"])]
-                for oid in variant["object_ids"] + variant["integrated_object_ids"]:
+            variants = {v["variant_id"]: v for v in decision_variants(task)}
+            for scenario in overview["scenarios"]:
+                variant = variants[scenario["variant_id"]]
+                ref = scenario["variant_id"]
+                items = [_item("AANNAME", f"Strategie: {scenario['strategy']}", ref)]
+                ids = variant["integrated_object_ids"] or variant["object_ids"]
+                for oid in ids:
                     obj = objects.get(oid)
-                    if obj is None:
-                        continue
-                    props = obj["properties"]
-                    label = "Uitgewerkt na integratie" if oid in variant["integrated_object_ids"] else "Eerste hypothese"
-                    items.append(_item("AANNAME", f"{label}: {props.get('description', obj['object_type'])}", oid))
-                    if "density_per_ha" in props:
-                        items.append(_item("AANNAME", f"Dichtheid {props['density_per_ha']} woningen per hectare", oid))
-                    if "area_m2" in props:
-                        items.append(_item("AFLEIDING", f"Oppervlakte bouwveld {_nl(props['area_m2'], 0)} m² "
-                                           f"({_nl(props['area_m2'] / 10000, 2)} ha)", oid))
-                    if "capacity" in props:
-                        items.append(_item("AFLEIDING", f"Indicatieve capaciteit circa {props['capacity']} woningen "
-                                           "(oppervlakte × aangenomen dichtheid)", oid))
-                scenarios.append(dict(name=variant["name"], variant_id=variant["variant_id"],
-                                      integrated=bool(variant["integrated_object_ids"]), items=items))
-        items = [i for s in scenarios for i in s["items"]]
+                    if obj is not None:
+                        label = "Uitgewerkt na integratie" if scenario["integrated"] else "Eerste hypothese"
+                        items.append(_item("AANNAME", f"{label}: {obj['properties'].get('description', obj['object_type'])}", oid))
+                calc = scenario["calculation"]
+                if calc is None:
+                    items.append(_item("ONZEKER", "Scenario-aannames ontbreken; oppervlakten en programma niet berekend", ref))
+                else:
+                    items += [_item("AANNAME", f"{line['text']} ({line['basis'].lower()})", ref) for line in calc["assumptions"]]
+                    items += [_item("AFLEIDING", f"{line['text']} ({line['basis']})", ref) for line in calc["results"]]
+                    items += [_item("RISICO", risk["text"], ref) for risk in calc["risks"]]
+                    for question in calc["questions"]:
+                        if question["text"] not in {q["text"] for q in questions}:
+                            questions.append(_item("ONDERZOEKSVRAAG", question["text"], "A03"))
+                scenarios.append(dict(name=scenario["name"], variant_id=ref, integrated=scenario["integrated"],
+                                      basis=calc["basis"] if calc else None, items=items,
+                                      key_figures=calc["key_figures"] if calc else {}))
+            table = overview["comparison"]
+        items = [i for s in scenarios for i in s["items"]] + questions
         return _chapter("scenarios", "Ontwikkelscenario's",
-                        "Maximaal twee indicatieve scenario's met expliciete aannames (A03).",
-                        ["A03_HYPOTHESIS", "A03_INTEGRATION"], items, task, extra=dict(scenarios=scenarios))
+                        "Maximaal twee indicatieve scenario's (A03). Oppervlakten zijn berekend uit de geometrie; "
+                        "dichtheid, bouwhoogte, woninggrootte en parkeernorm zijn aannames. Geen bouwrecht of vergunbaarheid.",
+                        ["A03_HYPOTHESIS", "A03_INTEGRATION"], items, task,
+                        extra=dict(scenarios=scenarios, comparison=table, questions=questions,
+                                   crs=overview["crs"] if overview else None))
 
     def _landscape_mobility(self, task):
         items = []
@@ -257,6 +258,10 @@ class FinalReportService:
                 if condition["classification"] in {"UNCERTAIN", "RESEARCH_REQUIRED"}:
                     items.append(_item(CLASSIFICATION_KIND[condition["classification"]],
                                        f"{condition['theme']}: {condition['description']}", output["revision_id"]))
+        overview = scenario_overview(task) if _output(task, "A03_HYPOTHESIS") else None
+        for scenario in (overview or {}).get("scenarios", []):
+            for risk in (scenario["calculation"] or {}).get("risks", []):
+                items.append(_item("RISICO", f"Scenario {scenario['name']}: {risk['text']}", scenario["variant_id"]))
         return _chapter("risicos", "Risico's, onzekerheden en onderzoeksvragen",
                         "Alles wat nog openstaat en vóór een besluit of indiening aandacht vraagt.",
                         [], items, task)

@@ -89,9 +89,13 @@ class FinalReportTests(unittest.TestCase):
         scenarios = self.chapter(self.service.build(TID), "scenarios")["scenarios"]
         compact = next(s for s in scenarios if s["name"] == "Compact")
         kinds = {i["text"]: i["kind"] for i in compact["items"]}
-        self.assertEqual(kinds["Dichtheid 40 woningen per hectare"], "AANNAME")
-        self.assertIn("AFLEIDING", {i["kind"] for i in compact["items"] if "capaciteit" in i["text"]})
+        self.assertEqual(kinds["Netto woningdichtheid bouwveld: 40 woningen/ha (aanname per bouwveld)"], "AANNAME")
+        self.assertEqual(kinds["Parkeernorm: 1,5 pp/woning (aanname scenario)"], "AANNAME")
+        self.assertIn("AFLEIDING", {i["kind"] for i in compact["items"] if i["text"].startswith("Woningen")})
         self.assertTrue(compact["integrated"])
+        # Uitgewerkte compacte variant: 170 x 140 m = 23.800 m2 x 40 won/ha = 95 woningen.
+        self.assertEqual(compact["key_figures"]["bouwveld_m2"], 23800)
+        self.assertEqual(compact["key_figures"]["woningen"], 95)
 
     def test_planning_conditions_keep_classification(self):
         self.workflow.run()

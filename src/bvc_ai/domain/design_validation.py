@@ -5,6 +5,7 @@ import re
 from bvc_ai.domain.design import DESIGN_TYPES, SOURCE_TYPES, ENV_THEMES, Severity, Verdict, REVIEW_STEPS, decision_variants
 from bvc_ai.domain.policies import K00Policy
 from bvc_ai.domain.design_verification import resolution_evidence
+from bvc_ai.domain.scenarios import MAX_SCENARIOS, validate_assumptions
 
 
 def exact(value, keys):
@@ -105,10 +106,15 @@ def validate_proposal(step, proposal, task, inputs):
     if step == "A03_HYPOTHESIS":
         if len(proposal["variants"]) < 2:
             raise ValueError("Minimaal twee conceptvarianten vereist")
+        if len(proposal["variants"]) > MAX_SCENARIOS:
+            raise ValueError("Maximaal twee ontwikkelscenario's toegestaan")
+        if len({v.get("name") for v in proposal["variants"]}) != len(proposal["variants"]):
+            raise ValueError("Scenarionamen moeten uniek zijn")
         for variant in proposal["variants"]:
-            exact(variant, {"name", "strategy", "object_ids"})
+            exact(variant, {"name", "strategy", "object_ids", "assumptions"})
             nonempty(variant["name"])
             nonempty(variant["strategy"])
+            validate_assumptions(variant["assumptions"])
             strings(variant["object_ids"])
             if not variant["object_ids"] or not set(variant["object_ids"]) <= ids:
                 raise ValueError("Variant verwijst naar ontbrekende objecten")

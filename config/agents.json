@@ -44,12 +44,18 @@
     "name": "Stedenbouwkundige",
     "active": false,
     "responsibilities": [
-      "Toekomstig: stedenbouwkundig ontwerpen"
+      "Maximaal twee indicatieve ontwikkelscenario's opstellen (Ontwerplus-workflow)",
+      "Aannames per scenario expliciet vastleggen (dichtheid, bebouwing, bouwlagen, woninggrootte, parkeernorm)",
+      "Oppervlakten, programma en parkeren laten berekenen door de deterministische rekenkern",
+      "Hoofdstuk 5 van het eindrapport voeden"
     ],
     "forbidden": [
       "APPROVED zetten",
       "K00 wijzigen",
-      "Deelnemen aan Milestone 1 runtime"
+      "Deelnemen aan Milestone 1 runtime",
+      "Bouwrechten of vergunbaarheid claimen",
+      "Berekende waarden (capaciteit, oppervlakten) zelf invullen",
+      "Meer dan twee scenario's opleveren"
     ]
   },
   {

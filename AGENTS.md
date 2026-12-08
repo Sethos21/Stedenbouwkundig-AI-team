@@ -3,6 +3,7 @@
 - Werk uitsluitend in deze projectmap. Geen relatie met de BVC Financiële Rapportagetool.
 - Milestone 1 gebruikt uitsluitend TESTDATA. Presenteer nooit fixtures als echte brondata.
 - A01, A02 en A07 zijn actief. Activeer A03–A06 alleen na een expliciete volgende opdracht.
+- A03 Stedenbouwkundige (opdracht Seth, 8 december 2026): de scenario-rekenkern is actief in de Ontwerplus-workflow, het eindrapport (hoofdstuk 5) en de CLI-opdracht `scenarios`. Maximaal twee scenario's; aannames altijd expliciet; berekeningen alleen door vertrouwde code, nooit door een provider. A03 neemt niet deel aan de Milestone-1 GIS-runtime. A04–A06 blijven alleen voorbereid.
 - Geen enkele agent mag APPROVED of REJECTED toekennen. De definitieve beslisroute loopt via HumanApprovalService vanuit de vertrouwde CLI.
 - Geef providers nooit de human capability, Store, CLI, shell, filesystemtools of een approval-tool.
 - Verplaats geen approval-logica naar de workflow. Vertrouw geen actornaam uit provider-output als menselijke identiteit.
