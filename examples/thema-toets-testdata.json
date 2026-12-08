@@ -1,0 +1,196 @@
+{
+ "_toelichting": "Uitsluitend synthetische TESTDATA voor de A08 thema-toets. Geen echte locatie of brondata.",
+ "plan": {
+  "x": 150000,
+  "y": 450000,
+  "half_side": 100,
+  "label": "TESTDATA-locatie"
+ },
+ "responses": {
+  "N2000": {
+   "type": "FeatureCollection",
+   "features": [
+    {
+     "type": "Feature",
+     "id": "n2k-test-1",
+     "properties": {
+      "naam_n2k": "TESTDATA Voorbeeldveen"
+     },
+     "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         151600,
+         449500
+        ],
+        [
+         152400,
+         449500
+        ],
+        [
+         152400,
+         450600
+        ],
+        [
+         151600,
+         450600
+        ],
+        [
+         151600,
+         449500
+        ]
+       ]
+      ]
+     }
+    }
+   ],
+   "links": []
+  },
+  "RCE_VLAKKEN": {
+   "type": "FeatureCollection",
+   "features": [],
+   "links": []
+  },
+  "RCE_PUNTEN": {
+   "type": "FeatureCollection",
+   "features": [
+    {
+     "type": "Feature",
+     "id": "rm-test-1",
+     "properties": {
+      "text": "TESTDATA Voorbeeldboerderij"
+     },
+     "geometry": {
+      "type": "Point",
+      "coordinates": [
+       150050,
+       450050
+      ]
+     }
+    }
+   ],
+   "links": []
+  },
+  "WATERKERING": {
+   "type": "FeatureCollection",
+   "features": [
+    {
+     "type": "Feature",
+     "id": "wk-test-1",
+     "properties": {
+      "naam": "TESTDATA Voorbeelddijk"
+     },
+     "geometry": {
+      "type": "LineString",
+      "coordinates": [
+       [
+        149800,
+        450180
+       ],
+       [
+        150300,
+        450180
+       ]
+      ]
+     }
+    }
+   ],
+   "links": []
+  },
+  "BESCHERMINGSZONE": {
+   "type": "FeatureCollection",
+   "features": [
+    {
+     "type": "Feature",
+     "id": "bz-test-1",
+     "properties": {
+      "naam": "TESTDATA beschermingszone dijk"
+     },
+     "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         149800,
+         450120
+        ],
+        [
+         150300,
+         450120
+        ],
+        [
+         150300,
+         450240
+        ],
+        [
+         149800,
+         450240
+        ],
+        [
+         149800,
+         450120
+        ]
+       ]
+      ]
+     }
+    }
+   ],
+   "links": []
+  },
+  "NWB_WEGEN": {
+   "type": "FeatureCollection",
+   "features": [
+    {
+     "type": "Feature",
+     "id": "wv-test-1",
+     "properties": {
+      "wegbehsrt": "G",
+      "stt_naam": "TESTDATA Dorpsstraat"
+     },
+     "geometry": {
+      "type": "LineString",
+      "coordinates": [
+       [
+        149900,
+        449990
+       ],
+       [
+        150100,
+        449990
+       ]
+      ]
+     }
+    },
+    {
+     "type": "Feature",
+     "id": "wv-test-2",
+     "properties": {
+      "wegbehsrt": "P",
+      "wegnummer": "N999",
+      "stt_naam": "TESTDATA Provincialeweg"
+     },
+     "geometry": {
+      "type": "LineString",
+      "coordinates": [
+       [
+        149700,
+        450300
+       ],
+       [
+        150300,
+        450300
+       ]
+      ]
+     }
+    }
+   ],
+   "links": []
+  },
+  "SPOOR": {
+   "type": "FeatureCollection",
+   "features": [],
+   "links": []
+  }
+ }
+}

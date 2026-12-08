@@ -40,6 +40,16 @@ def main(argv=None):
     risk.add_argument("--actor", required=True)
     risk.add_argument("--reason", required=True)
     risk.add_argument("--idempotency-key")
+    theme = commands.add_parser("thema-toets", help="A08: toets water, geluid, natuur, bodem en erfgoed")
+    mode = theme.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--testdata", action="store_true", help="Synthetisch voorbeeld, geen netwerk")
+    mode.add_argument("--live", action="store_true", help="Expliciete live opt-in voor vrijgegeven PDOK-bronnen")
+    where = theme.add_mutually_exclusive_group()
+    where.add_argument("--rd", nargs=2, type=float, metavar=("X", "Y"), help="Middelpunt in RD (EPSG:28992)")
+    where.add_argument("--bbox", nargs=4, type=float, metavar=("MINX", "MINY", "MAXX", "MAXY"))
+    where.add_argument("--adres", help="Officieel BAG-adres via PDOK Locatieserver (alleen met --live)")
+    theme.add_argument("--halve-zijde", type=float, default=100.0, help="Halve zijde plangebied rond middelpunt (m)")
+    theme.add_argument("--label", default="")
     for name in ("status", "review", "audit", "resume"):
         sub = commands.add_parser(name)
         sub.add_argument("task_id")
@@ -61,6 +71,14 @@ def main(argv=None):
         if args.provider == "openai" and not os.environ.get("OPENAI_API_KEY", "").strip():
             print(json.dumps({"status": "SKIPPED", "reason": "OPENAI_API_KEY ontbreekt; live call niet uitgevoerd."}))
             return 0
+    if args.command == "thema-toets":
+        try:
+            result = _theme_check(args, directory)
+        except (ValueError, PermissionError, OSError) as exc:
+            print(f"Fout: {exc}")
+            return 2
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
     design_demo = args.command == "demo" and args.name == "design-test-001"
     if design_demo:
         if args.provider != "mock":
@@ -122,3 +140,48 @@ def main(argv=None):
         if store is not None:
             store.export_audit()
             store.close()
+
+
+def _theme_check(args, directory):
+    """A08 thema-toets: schrijft json, markdown en ruwe bronantwoorden in de opslagmap."""
+    from datetime import datetime, timezone
+    from bvc_ai.adapters.pdok_themes import PDOKThemeTransport
+    from bvc_ai.application.theme_check import (ThemeCheckService, TestdataThemeTransport,
+                                                render_markdown, report_items)
+    from bvc_ai.domain.theme_check import PlanScope
+    location_evidence = None
+    if args.testdata:
+        if args.adres:
+            raise ValueError("--adres vereist --live")
+        fixture = json.loads((PROJECT / "examples" / "thema-toets-testdata.json").read_text(encoding="utf-8"))
+        plan = fixture["plan"]
+        scope = (PlanScope(*args.bbox, label=args.label) if args.bbox else
+                 PlanScope.around(*(args.rd or (plan["x"], plan["y"])), args.halve_zijde if args.rd else plan["half_side"],
+                                  label=args.label or plan["label"]))
+        service, transport = ThemeCheckService(TestdataThemeTransport(fixture["responses"]), mode="TESTDATA"), None
+    else:
+        if args.adres:
+            from bvc_ai.adapters.pdok_location import PDOKLocationTransport, resolve_address
+            location, location_evidence = resolve_address(args.adres, PDOKLocationTransport(), live_opt_in=True)
+            scope = PlanScope.around(*location.coordinates, args.halve_zijde, label=args.label or location.official_address)
+        elif args.bbox:
+            scope = PlanScope(*args.bbox, label=args.label)
+        elif args.rd:
+            scope = PlanScope.around(*args.rd, args.halve_zijde, label=args.label)
+        else:
+            raise ValueError("Geef --rd, --bbox of --adres op")
+        service = ThemeCheckService(PDOKThemeTransport(scope), mode="LIVE")
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    out = (directory / "thema-toets" / f"{run_id}-{'testdata' if args.testdata else 'live'}").resolve()
+    if not out.is_relative_to(PROJECT):
+        raise ValueError("Uitvoer moet binnen de projectmap liggen")
+    result = service.run(scope, live_opt_in=args.live, evidence_dir=out / "raw")
+    if location_evidence is not None:
+        result["location_evidence"] = {k: v for k, v in location_evidence.items() if k != "raw_base64"}
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "thema-toets.json").write_text(json.dumps(dict(result, report_items=report_items(result)),
+                                                     ensure_ascii=False, indent=2), encoding="utf-8")
+    (out / "thema-toets.md").write_text(render_markdown(result), encoding="utf-8")
+    return dict(map=str(out.relative_to(PROJECT)), modus=result["mode"], vingerafdruk=result["fingerprint"],
+                themas={t["theme"]: t["signal"] for t in result["themes"]},
+                bronnen={s["key"]: s["status"] for s in result["sources"]})
