@@ -146,9 +146,21 @@ class ThemeCheckTests(unittest.TestCase):
 class ThemeTransportTests(unittest.TestCase):
     def test_unapproved_sources_are_refused_before_any_network(self):
         transport = PDOKThemeTransport(SCOPE)
+        with patch("bvc_ai.domain.theme_check.LIVE_APPROVED_SOURCES", frozenset()):
+            for source in SOURCES:
+                with self.assertRaises(PermissionError):
+                    transport.get(theme_request(source, SCOPE))
+
+    def test_seth_released_exactly_the_seven_catalogue_sources(self):
+        from bvc_ai.domain import theme_check
+        self.assertEqual(theme_check.LIVE_APPROVED_SOURCES, frozenset(s.key for s in SOURCES))
         for source in SOURCES:
-            with self.assertRaises(PermissionError):
-                transport.get(theme_request(source, SCOPE))
+            self.assertEqual(validate_theme_request(theme_request(source, SCOPE), SCOPE), source)
+
+    def test_released_transport_rejects_other_scope_without_network(self):
+        transport = PDOKThemeTransport(SCOPE)
+        with self.assertRaises(ValueError):
+            transport.get(theme_request(SOURCE_BY_KEY["N2000"], PlanScope.around(160000, 460000, 100)))
 
     def test_only_exact_requests_pass_validation_when_approved(self):
         source = SOURCE_BY_KEY["N2000"]

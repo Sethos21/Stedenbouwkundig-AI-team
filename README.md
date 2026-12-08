@@ -28,7 +28,7 @@ Het optionele globale CLI-argument --data kiest een afzonderlijke opslagmap **bi
 
 ## A08 Thema-toets
 
-`.\bvc-ai.ps1 thema-toets --testdata` toont de thema-toets voor water, geluid, natuur, bodem en erfgoed op synthetische TESTDATA. Live gebruik van open PDOK-bronnen is voorbereid maar pas mogelijk na vrijgave van de bronnen door Seth. Zie [docs/A08_THEMATOETS.md](docs/A08_THEMATOETS.md).
+`.\bvc-ai.ps1 thema-toets --testdata` toont de thema-toets voor water, geluid, natuur, bodem en erfgoed op synthetische TESTDATA. Live gebruik van zeven open PDOK-bronnen is vrijgegeven door Seth (8 december 2026) en vraagt `--live`. Zie [docs/A08_THEMATOETS.md](docs/A08_THEMATOETS.md).
 
 ## Menselijke goedkeuring
 

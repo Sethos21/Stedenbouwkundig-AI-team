@@ -3,7 +3,7 @@
 De thema-toets geeft signalen, geen vergunningadvies of besluit. Iedere bron staat
 hier vast (host, pad, collectie, buffer). Live ophalen mag uitsluitend voor bronnen
 in LIVE_APPROVED_SOURCES; die set verandert alleen na een expliciet besluit van Seth
-(AGENTS.md: geen niet vooraf toegestane bronnen/endpoints).
+(AGENTS.md, besluit 8 december 2026).
 """
 from dataclasses import dataclass
 import math
@@ -67,8 +67,10 @@ SOURCES = (
 )
 SOURCE_BY_KEY = {s.key: s for s in SOURCES}
 
-# Leeg tot Seth de bronnen expliciet vrijgeeft. Zonder vrijgave weigert de live transport.
-LIVE_APPROVED_SOURCES = frozenset()
+# Vrijgegeven door Seth op 8 december 2026 (keuze "Ja, alle zeven vrijgeven"). Alleen de vaste
+# verzoeken hierboven; een nieuwe bron vraagt een nieuw besluit.
+LIVE_APPROVED_SOURCES = frozenset({"N2000", "RCE_VLAKKEN", "RCE_PUNTEN", "WATERKERING",
+                                   "BESCHERMINGSZONE", "NWB_WEGEN", "SPOOR"})
 
 # Handmatige controles: geen open landelijke API gekoppeld; altijd zichtbaar als werk.
 MANUAL_CHECKS = {

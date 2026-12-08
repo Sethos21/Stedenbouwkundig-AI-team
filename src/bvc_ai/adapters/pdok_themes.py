@@ -1,7 +1,7 @@
 """Begrensde HTTPS GET voor de A08 thema-bronnen. Alleen vaste PDOK-collecties.
 
 Geen willekeurige URL's, geen redirects, geen credentials. Live verkeer vereist dat de
-bron in LIVE_APPROVED_SOURCES staat (besluit Seth) en een expliciete live opt-in.
+bron in LIVE_APPROVED_SOURCES staat (besluit Seth, 8 dec 2026) en een expliciete live opt-in.
 """
 from urllib.parse import urlencode
 

@@ -11,7 +11,7 @@ vergunningadvies en geen besluit: alleen een mens beslist, via de HumanApprovalS
 # Synthetisch voorbeeld, geen netwerk
 .\bvc-ai.ps1 thema-toets --testdata
 
-# Live (pas na vrijgave van de bronnen, zie hieronder)
+# Live (expliciete opt-in)
 .\bvc-ai.ps1 thema-toets --live --rd 203450 503210 --halve-zijde 100 --label "Voorbeeldlocatie"
 .\bvc-ai.ps1 thema-toets --live --bbox 203350 503110 203550 503310
 .\bvc-ai.ps1 thema-toets --live --adres "Straat 1 1234 AB Plaats"
@@ -40,13 +40,13 @@ Alle verzoeken zijn één vaste HTTPS GET naar `api.pdok.nl` met `bbox`, `bbox-c
 op 8 december 2026 tegen de PDOK-collectielijsten gecontroleerd; attribuutnamen (behalve NWB
 `wegbehsrt`) zijn nog niet live bevestigd en worden alleen optioneel gelezen.
 
-### Vrijgave nodig (AGENTS.md)
+### Vrijgave (besluit Seth, 8 december 2026)
 
-Deze bronnen vallen buiten het eerder toegestane BAG/BGT/Locatieserver-profiel. Daarom is
-`LIVE_APPROVED_SOURCES` in `src/bvc_ai/domain/theme_check.py` **leeg**. Zolang dat zo is, weigert de
-live transport elk verzoek vóór er netwerkverkeer is, en meldt de toets per thema "niet getoetst".
-Vrijgave is een besluit van Seth; daarna worden de sleutels in die set gezet en volgt een eerste
-live controle (collecties, attribuutnamen, content-type).
+Seth heeft alle zeven bronnen hierboven vrijgegeven (`LIVE_APPROVED_SOURCES` in
+`src/bvc_ai/domain/theme_check.py`, vastgelegd in AGENTS.md). Live gebruik vraagt nog steeds
+`--live`. Een andere bron, collectie of parameter wordt geweigerd vóór er netwerkverkeer is en
+vraagt een nieuw besluit. De eerste live proef (collecties, attribuutnamen, content-type) gebeurt
+op Seths eigen pc, omdat de Claude-cloudomgeving api.pdok.nl niet kan bereiken.
 
 ## Regels (fail closed)
 
