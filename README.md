@@ -26,6 +26,10 @@ python run_tests.py
 
 Het optionele globale CLI-argument --data kiest een afzonderlijke opslagmap **binnen het project**, bijvoorbeeld .\bvc-ai.ps1 --data runtime/experiment demo gis-001. Een bestaande GIS-001 wordt niet overschreven. Gebruik een andere opslagmap voor een nieuwe demonstratie.
 
+## Eindrapport (A01 Rapportmaker)
+
+`.\bvc-ai.ps1 --data runtime/milestone-2b eindrapport DESIGN-TEST-001` maakt een eindrapport als Markdown, HTML (printbaar naar PDF) en Word. Alleen-lezen en geen besluit; zie [docs/EINDRAPPORT.md](docs/EINDRAPPORT.md).
+
 ## Menselijke goedkeuring
 
 De workflow stopt altijd vóór een definitief besluit. Alleen de afzonderlijke HumanApprovalService in de vertrouwde CLI kan vanuit AWAITING_HUMAN_APPROVAL een besluit vastleggen:

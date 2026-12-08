@@ -8,12 +8,40 @@ from bvc_ai.application.source_basis import SourceBasisService
 from bvc_ai.application.spatial_context import SpatialContextService
 from bvc_ai.application.workflow import Workflow
 from bvc_ai.application.design_workflow import DesignWorkflow
+from bvc_ai.application.final_report import FinalReportService
+from bvc_ai.adapters.report_render import RENDERERS
 from bvc_ai.application.approval import HumanApprovalService, _HUMAN_CAPABILITY
 from bvc_ai.agents.factory import create_provider
 from bvc_ai.agents.openai_provider import DEFAULT_MODEL
 from bvc_ai.agents.smoke import InventorySmokeProvider
 
 PROJECT = Path(__file__).resolve().parents[3]
+
+def write_final_report(store, task_id, out, formats):
+    """Schrijft het eindrapport; leest alleen uit de Store."""
+    chosen = [f.strip() for f in formats.split(",") if f.strip()]
+    unknown = sorted(set(chosen) - set(RENDERERS))
+    if not chosen or unknown:
+        raise ValueError(f"Onbekend rapportformaat: {', '.join(unknown) or '(leeg)'}")
+    target = (PROJECT / out).resolve()
+    if not target.is_relative_to(PROJECT):
+        raise ValueError("--uit moet binnen de projectmap liggen")
+    report = FinalReportService(store).build(task_id)
+    target.mkdir(parents=True, exist_ok=True)
+    stem = f"eindrapport-{task_id}-{report['fingerprint'][:12]}"
+    files = []
+    for fmt in chosen:
+        content = RENDERERS[fmt](report)
+        path = target / f"{stem}.{fmt}"
+        if isinstance(content, bytes):
+            path.write_bytes(content)
+        else:
+            path.write_text(content, encoding="utf-8")
+        files.append(str(path.relative_to(PROJECT)))
+    return {"task_id": task_id, "fingerprint": report["fingerprint"], "source_status": report["source_status"],
+            "workflow_state": report["workflow_state"], "chapters": report["summary"]["chapters_status"],
+            "files": files}
+
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="bvc-ai")
@@ -34,6 +62,10 @@ def main(argv=None):
     spatial.add_argument('--revision', help='Verwachte A02-revisie')
     report = commands.add_parser("design-report")
     report.add_argument("task_id")
+    final = commands.add_parser("eindrapport", help="A01 Rapportmaker: eindrapport als Markdown, HTML en Word")
+    final.add_argument("task_id")
+    final.add_argument("--uit", default="runtime/rapporten", help="Uitvoermap binnen dit project")
+    final.add_argument("--formaat", default="md,html,docx", help="Kommagescheiden: md, html, docx")
     risk = commands.add_parser("accept-risk")
     risk.add_argument("task_id")
     risk.add_argument("finding_id")
@@ -93,6 +125,8 @@ def main(argv=None):
                 result = Workflow(store, provider, PROJECT).run(args.task_id)
         elif args.command == "design-report":
             result = DesignWorkflow(store, None, PROJECT).report(args.task_id)
+        elif args.command == "eindrapport":
+            result = write_final_report(store, args.task_id, args.uit, args.formaat)
         elif args.command == "accept-risk":
             service = HumanApprovalService(store, capability=_HUMAN_CAPABILITY)
             service.decide(args.task_id, args.actor, "ACCEPTED_RISK", args.reason, finding_id=args.finding_id, idempotency_key=args.idempotency_key)

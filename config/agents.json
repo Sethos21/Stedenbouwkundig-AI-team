@@ -10,7 +10,8 @@
       "Specialist-output controleren",
       "Review aanvragen",
       "Revisies initiëren",
-      "Menselijke goedkeuring aanvragen"
+      "Menselijke goedkeuring aanvragen",
+      "Eindrapport samenstellen (alleen-lezen; geen besluit)"
     ],
     "forbidden": [
       "APPROVED zetten",
