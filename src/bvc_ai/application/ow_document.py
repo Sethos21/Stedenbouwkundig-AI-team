@@ -4,7 +4,7 @@ from bvc_ai.adapters.dso_diagnostics import validation_error
 import hashlib
 from urllib.parse import urlsplit
 
-from bvc_ai.adapters.dso_contract import canonical, digest
+from bvc_ai.adapters.dso_contract import canonical, digest, uri_identificatie
 from bvc_ai.adapters.dso_discovery import CONTRACT_VERSION
 from bvc_ai.adapters.source_transport import HttpResponse, ResponseOrigin
 from bvc_ai.adapters.ow_document import OWDocumentAdapter, BASE, _link, build_request
@@ -58,7 +58,7 @@ class OWDocumentRetrievalService:
         day = data['provenance']['query_parameters']['geldigOp']
         available = data['provenance']['query_parameters']['beschikbaarOp']
         first = self._adapter.fetch(selected, 'metadata', day, available)
-        uri = selected['identificatie'].replace('/', '_').replace('-', '_')
+        uri = uri_identificatie(selected['identificatie'])
         annotation_link = first['source']['_links']['annotaties']['href']
         path = urlsplit(annotation_link).path
         kinds = {'/regeltekstannotaties': 'rule_annotations', '/divisieannotaties': 'division_annotations'}

@@ -10,7 +10,7 @@ from urllib.parse import urlencode
 
 from bvc_ai.adapters.dso_contract import (
     CONTRACT_URL, CONTRACT_VERSION, CONTRACT_SHA256, canonical, contract,
-    date_value, digest, read_json, reject, validate,
+    date_value, digest, read_json, reject, uri_identificatie, validate,
 )
 from bvc_ai.adapters.source_transport import HttpResponse, ResponseOrigin
 
@@ -101,13 +101,17 @@ def parse_response(response, request):
             or page['totalPages'] != (1 if docs else 0)
             or 'next' in data['_links']):
         raise validation_error(ValueError('Incomplete or ambiguous DSO discovery page'), 'PAGINATION')
-    ids, uris, expressions = set(), set(), set()
+    ids, uris, paths, expressions = set(), set(), set(), set()
     for doc in docs:
         identity, uri = doc['identificatie'], doc['uriIdentificatie']
-        if identity in ids or uri in uris or doc['versie'] < 0:
+        # Officiele omzetting kan twee verschillende identiteiten op hetzelfde
+        # Presenteren-pad laten uitkomen: dan fail closed, nooit kiezen.
+        path = uri_identificatie(identity)
+        if identity in ids or uri in uris or path in paths or doc['versie'] < 0:
             raise validation_error(ValueError('Ambiguous DSO document identity'), 'DOCUMENT_IDENTITY')
         ids.add(identity)
         uris.add(uri)
+        paths.add(path)
         for start, end, timestamp in (('geldigVanaf', 'geldigTot', False),
                                       ('inwerkingVanaf', 'inwerkingTot', False),
                                       ('beschikbaarVanaf', 'beschikbaarTot', True)):
@@ -119,7 +123,7 @@ def parse_response(response, request):
             raise validation_error(ValueError('Ambiguous DSO document family'), 'DOCUMENT_FAMILY')
         if ow:
             expression = doc['omgevingsdocumentMetadata']['expressionId']
-            if (not identity.startswith('/akn/nl/') or uri != identity.replace('/', '_')
+            if (not identity.startswith('/akn/nl/') or uri != uri_identificatie(identity)
                     or not expression.startswith(identity + '/') or expression in expressions):
                 raise validation_error(ValueError('Ambiguous DSO expression identity'), 'DOCUMENT_IDENTITY')
             expressions.add(expression)

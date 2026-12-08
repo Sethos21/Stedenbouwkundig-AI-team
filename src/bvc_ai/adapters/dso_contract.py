@@ -11,6 +11,15 @@ CONTRACT_VERSION = '2.13.1'
 CONTRACT_SHA256 = '4b2c33dc2a91a8c9073042978636f5222802395c3f1664b82c0c425eb126e0b4'
 
 
+# Officiele DSO-regel (functionele documentatie Presenteren v8, 16 april 2025):
+# alle niet-alfanumerieke tekens worden een underscore. Besluit Seth 8 december 2026.
+# De letterlijke identificatie blijft bewaard; dit is alleen een padsegment.
+def uri_identificatie(identity):
+    if type(identity) is not str or not identity:
+        reject('DOCUMENT_IDENTITY')
+    return re.sub(r'[^A-Za-z0-9]', '_', identity)
+
+
 def reject(code='UNKNOWN'):
     raise validation_error(ValueError('Invalid or unsupported DSO contract data'), code)
 

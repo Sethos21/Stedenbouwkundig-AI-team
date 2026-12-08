@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
-from bvc_ai.adapters.dso_contract import canonical, date_value, digest, read_json, reject
+from bvc_ai.adapters.dso_contract import canonical, date_value, digest, read_json, reject, uri_identificatie
 from bvc_ai.adapters.dso_discovery import HOST
 from bvc_ai.adapters.source_transport import GetRequest, HttpResponse, ResponseOrigin
 
@@ -171,7 +171,7 @@ def parse_response(response, request, kind, selected):
     data = read_json(response.body)
     spec = contract()
     _validate(data, spec['components']['schemas'][SCHEMAS[kind]], spec)
-    uri = selected['identificatie'].replace('/', '_').replace('-', '_')
+    uri = uri_identificatie(selected['identificatie'])
     if '_links' not in data:
         raise validation_error(ValueError('Incomplete OW response binding'), 'RESPONSE_STRUCTURE')
     links = data['_links']
@@ -223,7 +223,7 @@ class OWDocumentAdapter:
         self._transport, self._clock = transport, clock
 
     def fetch(self, selected, kind, day, available):
-        uri = selected['identificatie'].replace('/', '_').replace('-', '_')
+        uri = uri_identificatie(selected['identificatie'])
         request = build_request(uri, kind, day, available)
         started = self._clock()
         date_value(started, timestamp=True)

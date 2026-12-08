@@ -21,6 +21,38 @@ from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = '526a52312a518fa5d4ab27943b1f4984ed6b31e0'
+# Besluit Seth 8 december 2026: officiele uriIdentificatie-regel (alle niet-
+# alfanumerieke tekens -> '_') plus botsingsblokkade. Dit is de enige toegestane
+# predicate-delta ten opzichte van BASELINE; iedere andere wijziging faalt hieronder.
+IDENTITY_DECISION = {
+    'src/bvc_ai/adapters/dso_contract.py': [(
+        "def reject():",
+        "def uri_identificatie(identity):\n"
+        "    if type(identity) is not str or not identity:\n"
+        "        reject('DOCUMENT_IDENTITY')\n"
+        "    return re.sub(r'[^A-Za-z0-9]', '_', identity)\n\n\n"
+        "def reject():")],
+    'src/bvc_ai/adapters/dso_discovery.py': [
+        ('date_value, digest, read_json, reject, validate,',
+         'date_value, digest, read_json, reject, uri_identificatie, validate,'),
+        ('ids, uris, expressions = set(), set(), set()',
+         'ids, uris, paths, expressions = set(), set(), set(), set()'),
+        ("identity, uri = doc['identificatie'], doc['uriIdentificatie']\n",
+         "identity, uri = doc['identificatie'], doc['uriIdentificatie']\n"
+         "        path = uri_identificatie(identity)\n"),
+        ("if identity in ids or uri in uris or doc['versie'] < 0:",
+         "if identity in ids or uri in uris or path in paths or doc['versie'] < 0:"),
+        ('uris.add(uri)\n', 'uris.add(uri)\n        paths.add(path)\n'),
+        ("uri != identity.replace('/', '_')", 'uri != uri_identificatie(identity)')],
+    'src/bvc_ai/adapters/ow_document.py': [
+        ('digest, read_json, reject\n', 'digest, read_json, reject, uri_identificatie\n'),
+        ("selected['identificatie'].replace('/', '_').replace('-', '_')",
+         "uri_identificatie(selected['identificatie'])")],
+    'src/bvc_ai/application/ow_document.py': [
+        ('import canonical, digest\n', 'import canonical, digest, uri_identificatie\n'),
+        ("selected['identificatie'].replace('/', '_').replace('-', '_')",
+         "uri_identificatie(selected['identificatie'])")],
+}
 MODULES = ('adapters.dso_diagnostics', 'adapters.dso_contract', 'adapters.dso_discovery',
            'adapters.dso_live', 'adapters.ow_document', 'application.dso_discovery',
            'application.ow_document')
@@ -282,7 +314,10 @@ class ContractAuditTests(unittest.TestCase):
         for suffix in MODULES[1:]:
             with self.subTest(module=suffix):
                 path = 'src/bvc_ai/' + suffix.replace('.', '/') + '.py'
-                before = subprocess.check_output(['git', 'show', BASELINE + ':' + path], cwd=ROOT)
+                before = subprocess.check_output(['git', 'show', BASELINE + ':' + path], cwd=ROOT).decode()
+                for old, new in IDENTITY_DECISION.get(path, ()):
+                    self.assertIn(old, before)
+                    before = before.replace(old, new)
                 after = (ROOT / path).read_bytes()
                 def normalized(source):
                     return ast.dump(RemoveDiagnostics().visit(ast.parse(source)), include_attributes=False)
