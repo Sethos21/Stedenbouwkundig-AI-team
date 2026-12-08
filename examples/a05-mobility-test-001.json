@@ -1,0 +1,32 @@
+{
+  "format": "BVC_A05_MOBILITY_INPUT_V1",
+  "source_status": "TESTDATA",
+  "input_revision": "a05-input/v1",
+  "project_id": "DESIGN-TEST-001",
+  "description": "Volledig fictieve mobiliteitsuitgangspunten. Geen echte parkeernota, geen CROW-kencijfers en geen echte haltes of wegen.",
+  "parking": {
+    "source": "TESTDATA: fictieve gemeentelijke parkeernorm (geen echte nota)",
+    "legal_status": "UNKNOWN",
+    "area_type": "rest bebouwde kom (aanname)",
+    "includes_visitors": true,
+    "housing_mix": [
+      {"type": "grondgebonden koopwoning", "share": 0.6, "norm_per_home": 1.9},
+      {"type": "appartement middenhuur", "share": 0.4, "norm_per_home": 1.3}
+    ],
+    "space_per_place_m2": 25,
+    "space_share_attention": 0.2
+  },
+  "access": {
+    "trip_rate_per_home_per_day": 7.0,
+    "trip_rate_source": "TESTDATA: fictief kencijfer motorvoertuigbewegingen per woning per etmaal",
+    "max_homes_single_access": 150,
+    "max_homes_source": "TESTDATA: fictieve gemeentelijke richtlijn voor tweede (calamiteiten)ontsluiting"
+  },
+  "reachability": {
+    "points": [
+      {"kind": "OV_HALTE", "name": "TESTDATA bushalte Zuid", "coordinates": [150, -250]},
+      {"kind": "FIETSROUTE", "name": "TESTDATA doorfietsroute", "coordinates": [310, 150]}
+    ],
+    "attention_distance_m": {"OV_HALTE": 400, "FIETSROUTE": 300, "VOORZIENINGEN": 800}
+  }
+}

@@ -117,3 +117,13 @@ De acht-agent ontwerpworkflow heeft eigen rolcapabilities, revisiegates, special
 ```
 
 De demo gebruikt alleen de deterministische provider en stopt op AWAITING_HUMAN_APPROVAL met human_approval null. Opslag staat apart onder runtime/milestone-2b. Zie [workflow en architectuur](docs/milestone-2b.md) en [validatiebewijs](docs/milestone-2b-validation.md).
+
+## A05 Mobiliteitstoets (alleen-lezen, TESTDATA)
+
+Toetst de scenario's uit een Ontwerplus-taak op parkeren, ontsluiting en bereikbaarheid en levert vooral vragen en aandachtspunten. Normen en kencijfers komen uit een invoerbestand, nooit uit de code.
+
+```powershell
+.\bvc-ai.ps1 --data runtime/milestone-2b mobiliteit DESIGN-TEST-001 --formaat md
+```
+
+Zie [A05 Mobiliteit](docs/A05_MOBILITEIT.md).
