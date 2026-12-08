@@ -15,6 +15,27 @@ from bvc_ai.agents.smoke import InventorySmokeProvider
 
 PROJECT = Path(__file__).resolve().parents[3]
 
+def _bronnendossier(args):
+    from bvc_ai.application.regisseur_bronnen import BronnenDossierService, antwoorden_sjabloon, markdown
+    try:
+        path = Path(args.verzameling).resolve()
+        verzameling = json.loads(path.read_text(encoding="utf-8"))
+        antwoorden, basis = None, path.parent
+        if args.antwoorden:
+            apath = Path(args.antwoorden).resolve()
+            antwoorden, basis = json.loads(apath.read_text(encoding="utf-8")), apath.parent
+        result = BronnenDossierService().build(verzameling, antwoorden, basis=basis)
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        print(f"Fout: {exc}")
+        return 2
+    if args.format == "md":
+        print(markdown(result), end="")
+    else:
+        out = result if args.format == "json" else antwoorden_sjabloon(result)
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="bvc-ai")
     parser.add_argument("--data", default="runtime", help="Opslagmap binnen dit project")
@@ -34,6 +55,11 @@ def main(argv=None):
     spatial.add_argument('--revision', help='Verwachte A02-revisie')
     report = commands.add_parser("design-report")
     report.add_argument("task_id")
+    dossier = commands.add_parser("bronnendossier", help="A01: bronnendossier en vragenlijst uit een DSO-verzameling (offline)")
+    dossier.add_argument("verzameling", help="BVC_A01_BRONVERZAMELING_V1 (scripts/regisseur_verzamel.ps1)")
+    dossier.add_argument("--antwoorden", help="BVC_A01_ANTWOORDEN_V1 met jouw antwoorden")
+    dossier.add_argument("--format", choices=["md", "json", "vragen"], default="md",
+                         help="md = leesbaar dossier, json = volledig, vragen = in te vullen antwoordbestand")
     risk = commands.add_parser("accept-risk")
     risk.add_argument("task_id")
     risk.add_argument("finding_id")
@@ -50,6 +76,8 @@ def main(argv=None):
         sub.add_argument("--reason", default="")
         sub.add_argument("--idempotency-key")
     args = parser.parse_args(argv)
+    if args.command == "bronnendossier":
+        return _bronnendossier(args)
     directory = (PROJECT / args.data).resolve()
     if not directory.is_relative_to(PROJECT):
         parser.error("--data moet binnen de projectmap liggen")
